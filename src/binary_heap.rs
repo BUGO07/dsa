@@ -62,8 +62,32 @@ impl<T: PartialOrd> BinaryHeap<T> {
     }
 
     pub fn insert(&mut self, data: T) {
-        let mut idx = self.tree.len();
         self.tree.push(data);
+        self.heapify();
+    }
+
+    pub fn dfs(&self, data: &T) -> Option<usize> {
+        self.dfs_from(0, data)
+    }
+
+    pub fn dfs_from(&self, i: usize, data: &T) -> Option<usize> {
+        if i >= self.len() {
+            return None;
+        }
+
+        if self.tree.get(i) == data {
+            return Some(i);
+        }
+
+        if let Some(idx) = self.dfs_from(self.left_child(i), data) {
+            return Some(idx);
+        }
+
+        self.dfs_from(self.right_child(i), data)
+    }
+
+    pub fn heapify(&mut self) {
+        let mut idx = self.len() - 1;
         let mut parent = if idx != 0 { self.parent(idx) } else { return };
         loop {
             let current = self.tree.get(idx);
@@ -220,5 +244,21 @@ mod tests {
         assert_eq!(heap.inner().get(heap.right_child(1)), &7);
         // 2 -> 1 | -
         assert_eq!(heap.inner().get(heap.left_child(2)), &1);
+    }
+
+    #[test]
+    fn dfs_min() {
+        let heap = make_min_heap();
+
+        assert_eq!(heap.dfs(&2), Some(2));
+        assert_eq!(heap.dfs(&9), Some(3));
+    }
+
+    #[test]
+    fn dfs_max() {
+        let heap = make_max_heap();
+
+        assert_eq!(heap.dfs(&2), Some(2));
+        assert_eq!(heap.dfs(&5), Some(3));
     }
 }
