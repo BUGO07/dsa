@@ -1,5 +1,6 @@
 use std::{
     alloc::Layout,
+    fmt::Debug,
     ops::{Index, IndexMut},
     ptr::NonNull,
 };
@@ -65,7 +66,7 @@ impl<T> Vector<T> {
         self.insert(self.len, val);
     }
 
-    pub fn pop(&mut self) -> T {
+    pub const fn pop(&mut self) -> T {
         self.remove(self.len - 1)
     }
 
@@ -112,7 +113,7 @@ impl<T> Vector<T> {
         self.len += 1;
     }
 
-    pub fn remove(&mut self, idx: usize) -> T {
+    pub const fn remove(&mut self, idx: usize) -> T {
         assert!(idx < self.len, "index out of bounds");
         assert!(!self.is_empty(), "cannot remove from empty vector");
 
@@ -128,6 +129,31 @@ impl<T> Vector<T> {
         self.len -= 1;
 
         copy
+    }
+
+    pub const fn swap(&mut self, idx1: usize, idx2: usize) {
+        assert!(idx1 < self.len && idx2 < self.len, "index out of bounds");
+
+        if idx1 == idx2 {
+            return;
+        }
+
+        unsafe { std::ptr::swap(self.get_mut(idx1), self.get_mut(idx2)) };
+    }
+}
+
+impl<T: Debug> Debug for Vector<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("[")?;
+        let len = self.len();
+        for i in 0..len {
+            self.get(i).fmt(f)?;
+            if i != len - 1 {
+                f.write_str(", ")?;
+            }
+        }
+        f.write_str("]")?;
+        Ok(())
     }
 }
 
@@ -255,5 +281,17 @@ mod tests {
     fn test_default_trait() {
         let vec: Vector<i32> = Vector::default();
         assert_eq!(vec.len(), 0);
+    }
+
+    #[test]
+    fn swap() {
+        let mut vec = Vector::new();
+        vec.push(1);
+        vec.push(2);
+        vec.push(3);
+        vec.swap(0, 1);
+        assert_eq!(vec[1], 1);
+        assert_eq!(vec[0], 2);
+        assert_eq!(vec[2], 3);
     }
 }

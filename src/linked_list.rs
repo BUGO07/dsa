@@ -1,11 +1,12 @@
 use std::{
+    fmt::Debug,
     ops::{Index, IndexMut},
     ptr::NonNull,
 };
 
 pub struct LinkNode<T> {
-    data: T,
     next: Option<NonNull<LinkNode<T>>>,
+    data: T,
 }
 
 pub struct LinkedList<T> {
@@ -131,6 +132,21 @@ impl<T> Index<usize> for LinkedList<T> {
 impl<T> IndexMut<usize> for LinkedList<T> {
     fn index_mut(&mut self, idx: usize) -> &mut Self::Output {
         &mut self.get_mut(idx).unwrap().data
+    }
+}
+
+impl<T: Debug> Debug for LinkedList<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("[")?;
+        let len = self.len();
+        for i in 0..len {
+            self.get(i).unwrap().data.fmt(f)?;
+            if i != len - 1 {
+                f.write_str(", ")?;
+            }
+        }
+        f.write_str("]")?;
+        Ok(())
     }
 }
 
