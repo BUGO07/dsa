@@ -1,6 +1,6 @@
 use std::fmt::Debug;
 
-use crate::vector::Vector;
+use crate::data_structures::vector::Vector;
 
 // min heap
 pub struct BinaryHeap<T: PartialOrd> {
